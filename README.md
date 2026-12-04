@@ -1,6 +1,8 @@
 # 🎬 StreamFlix – Movie Streaming Web Application
 
-StreamFlix is a Netflix-inspired full-stack movie streaming web application developed using React, Node.js, Express.js, and MongoDB. It provides a modern cinematic interface where users can create accounts, manage multiple profiles, explore movies, search titles, maintain personal watchlists, and watch available video content.
+StreamFlix is a Netflix-inspired full-stack movie streaming web application developed using React.js, Node.js, Express.js, MongoDB, and Supabase.
+
+It provides a modern cinematic interface where users can create accounts, manage multiple profiles, explore movies, search titles, maintain personal watchlists, and watch available video content.
 
 The application also includes an admin dashboard for managing the movie catalogue and monitoring platform statistics.
 
@@ -8,9 +10,11 @@ The application also includes an admin dashboard for managing the movie catalogu
 
 ## 📌 Project Overview
 
-StreamFlix is designed to provide a simple and user-friendly online entertainment experience. It features a modern dark-themed interface, movie posters, featured movie sections, genre-based browsing, user authentication, and profile management.
+StreamFlix is designed to provide a simple and user-friendly online entertainment experience.
 
-The project demonstrates full-stack web development by integrating a React frontend with a REST API backend and MongoDB database.
+It features a modern dark-themed interface, movie posters, featured movie sections, genre-based browsing, user authentication, profile management, and movie details.
+
+The project demonstrates full-stack web development through a React frontend, Express REST API backend, database integration, and authentication mechanisms.
 
 ## ✨ Features
 
@@ -36,19 +40,19 @@ The project demonstrates full-stack web development by integrating a React front
 - Search movies by title.
 
 ### ❤️ My Watchlist
-- Add movies to your personal watchlist.
-- Remove movies from your watchlist.
+- Add movies to a personal watchlist.
+- Remove movies from the watchlist.
 - View saved movies in the My List section.
 
 ### ▶️ Video Player
 - Built-in HTML5 video player.
 - Play available video content.
 - Track viewing progress.
-- Store viewing activity in MongoDB.
+- Store viewing activity in the database.
 
 ### 🛠️ Admin Dashboard
 - Admin-only dashboard access.
-- View total registered users.
+- View registered users.
 - View total movies.
 - View watch activity statistics.
 - Add new movies.
@@ -62,7 +66,7 @@ The project demonstrates full-stack web development by integrating a React front
 
 ---
 
-## 🧰 Technologies Used
+## 🧰 Technology Stack
 
 ### Frontend
 - React.js
@@ -84,15 +88,44 @@ The project demonstrates full-stack web development by integrating a React front
 - Helmet
 - Express Rate Limit
 
-### Database
+### Databases
 - MongoDB
+- MongoDB Atlas
 - Mongoose
+- Supabase PostgreSQL
+- Supabase JavaScript Client
 
 ### Development Tools
 - Visual Studio Code
 - Git
 - GitHub
 - npm
+- Postman
+
+---
+
+## 🏗️ System Architecture
+
+StreamFlix follows a client-server architecture.
+
+1. The React frontend provides the user interface.
+2. Axios sends HTTP requests to the Express backend.
+3. Express processes requests through REST API routes.
+4. JWT authentication protects authorized resources.
+5. MongoDB stores the application's existing user, movie, profile, and activity data.
+6. Supabase PostgreSQL is integrated for movie-data connection and retrieval testing.
+
+**Architecture Flow:**
+
+Frontend (React + Vite)  
+↓  
+Axios API Requests  
+↓  
+Backend (Node.js + Express.js)  
+↓  
+Authentication and Authorization  
+↓  
+MongoDB / Supabase PostgreSQL
 
 ---
 
@@ -114,6 +147,9 @@ StreamFlix/
 │
 ├── backend/
 │   ├── src/
+│   │   ├── config/
+│   │   │   └── supabase.js
+│   │   │
 │   │   ├── middleware/
 │   │   │   └── auth.js
 │   │   │
@@ -143,8 +179,6 @@ StreamFlix/
 
 ## ⚙️ Installation and Setup
 
-Follow these steps to run the StreamFlix project locally.
-
 ### 1. Prerequisites
 
 Install the following before starting:
@@ -152,6 +186,7 @@ Install the following before starting:
 - Node.js (version 18 or later)
 - npm
 - MongoDB Atlas account or local MongoDB installation
+- Supabase account
 - Visual Studio Code
 - Git
 
@@ -169,7 +204,7 @@ cd StreamFlix
 
 ### 3. Backend Setup
 
-Open a terminal and navigate to the backend folder:
+Navigate to the backend folder:
 
 ```bash
 cd backend
@@ -185,7 +220,7 @@ npm install
 
 Create a `.env` file inside the backend folder.
 
-Add the following configuration:
+Add the following configuration with your own credentials:
 
 ```env
 PORT=5000
@@ -199,20 +234,53 @@ CLIENT_URL=http://localhost:5173
 ADMIN_NAME=StreamFlix Admin
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=your_strong_admin_password
+
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 
-**Important:** Replace the placeholder values with your own configuration. Never upload `.env` files or real credentials to GitHub.
+**Important:**
+- Replace the placeholder values with your actual configuration.
+- Never upload `.env` files or database credentials to GitHub.
+- Never expose Supabase secret or service-role keys in frontend code or a public repository.
 
-### 5. Database Configuration
+### 5. MongoDB Configuration
 
 1. Create a MongoDB Atlas account.
-2. Create a new database cluster.
+2. Create a database cluster.
 3. Configure database network access.
 4. Create a database user.
 5. Copy the MongoDB connection string.
 6. Add the connection string to `MONGODB_URI` in your backend `.env` file.
 
-### 6. Seed Sample Movie Data
+### 6. Supabase Configuration
+
+1. Create a Supabase account.
+2. Create a new Supabase project.
+3. Open the SQL Editor or Table Editor.
+4. Create the `movies` table.
+5. Configure the project URL and publishable key in the backend `.env` file.
+6. Connect Supabase using the Supabase JavaScript client.
+
+The current `movies` table contains the following columns:
+
+| Column | Data Type |
+|---|---|
+| id | text |
+| title | text |
+| description | text |
+| poster_url | text |
+| backdrop_url | text |
+| genre | text |
+| release_year | integer |
+| rating | numeric |
+| created_at | timestamptz |
+
+Supabase connection and movie-data retrieval are verified through backend API endpoints.
+
+**Current database implementation:** The main application features continue to use MongoDB. Supabase is currently used for a separate movie-data integration and retrieval test.
+
+### 7. Seed Sample Movie Data
 
 Run the following command inside the backend folder:
 
@@ -222,9 +290,7 @@ npm run seed
 
 This command inserts sample movie data into MongoDB and creates an initial administrator account if one does not already exist.
 
-The seeded administrator credentials are configured through the backend environment variables.
-
-### 7. Start the Backend Server
+### 8. Start the Backend Server
 
 ```bash
 npm run dev
@@ -242,7 +308,7 @@ Health check:
 http://localhost:5000/api/health
 ```
 
-### 8. Frontend Setup
+### 9. Frontend Setup
 
 Open another terminal and navigate to the frontend folder:
 
@@ -271,8 +337,6 @@ http://localhost:5173
 ---
 
 ## 🔗 API Endpoints
-
-The backend provides the following REST API endpoints.
 
 ### Authentication
 
@@ -319,11 +383,18 @@ The backend provides the following REST API endpoints.
 | PUT | `/api/admin/movies/:id` | Update a movie |
 | DELETE | `/api/admin/movies/:id` | Delete a movie |
 
+### Supabase Integration
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/supabase-test` | Test Supabase connection |
+| GET | `/api/supabase-movies` | Retrieve movie data from Supabase |
+
 ---
 
 ## 🗄️ Database Models
 
-StreamFlix uses MongoDB with Mongoose models.
+### MongoDB Models
 
 | Model | Purpose |
 |---|---|
@@ -331,6 +402,15 @@ StreamFlix uses MongoDB with Mongoose models.
 | Profile | Stores viewing profiles and watchlists |
 | Movie | Stores movie information and video URLs |
 | Activity | Stores viewing progress and activity |
+
+### Supabase PostgreSQL
+
+The Supabase `movies` table stores sample movie information used to verify the PostgreSQL integration.
+
+The current Supabase integration demonstrates:
+- Supabase project connectivity.
+- Movie record insertion.
+- Movie record retrieval through the backend API.
 
 ---
 
@@ -344,16 +424,42 @@ StreamFlix uses MongoDB with Mongoose models.
 - Helmet security middleware.
 - Rate limiting on authentication routes.
 - Environment-based configuration.
+- Private database credentials stored in environment variables.
+
+---
+
+## 🧪 Testing
+
+The project can be tested using:
+
+- Browser testing for frontend functionality.
+- Postman for REST API testing.
+- MongoDB Atlas for database verification.
+- Supabase Table Editor for PostgreSQL record verification.
+
+Important test cases include:
+
+1. User registration.
+2. User login and logout.
+3. Protected route access.
+4. Movie listing and search.
+5. Profile creation.
+6. Watchlist operations.
+7. Admin dashboard access.
+8. Supabase connection.
+9. Supabase movie-data retrieval.
 
 ---
 
 ## 🚀 Future Enhancements
 
+- Complete migration of application data to Supabase PostgreSQL.
+- Improved database integration across application features.
 - Movie recommendations based on viewing activity.
 - Advanced movie filtering.
 - Movie ratings and reviews.
 - Improved video streaming support.
-- Continue watching interface.
+- Continue Watching interface.
 - Email verification and password recovery.
 - Enhanced admin movie editing.
 - Cloud-based video hosting.
@@ -367,7 +473,7 @@ StreamFlix is an educational full-stack web development project inspired by popu
 
 It is not affiliated with or endorsed by Netflix.
 
-The seeded movie catalogue uses sample data and demonstration video URLs. Replace these with content that you own or have permission to stream before public deployment.
+The movie catalogue uses sample data and demonstration video URLs. Replace these with content that you own or have permission to stream before public deployment.
 
 ---
 
@@ -383,4 +489,4 @@ Project Repository: [StreamFlix](https://github.com/sravyasri-1622/StreamFlix)
 
 ⭐ If you find this project interesting, feel free to explore the repository!
 
-**Built with passion using React, Node.js, Express.js and MongoDB.**
+**Built with React.js, Node.js, Express.js, MongoDB, and Supabase.**
