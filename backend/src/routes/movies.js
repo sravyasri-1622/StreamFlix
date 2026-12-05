@@ -1,12 +1,85 @@
-const router=require("express").Router();
-const Movie=require("../models/Movie");
-router.get("/",async(req,res,next)=>{try{
- const q={};
- if(req.query.genre)q.genre={$in:[new RegExp("^"+req.query.genre+"$","i")]};
- if(req.query.search)q.title={$regex:req.query.search.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),$options:"i"};
- if(req.query.language)q.language=req.query.language;
- const movies=await Movie.find(q).sort({featured:-1,views:-1,createdAt:-1});
- res.json(movies);
- }catch(e){next(e);}});
-router.get("/:id",async(req,res,next)=>{try{const m=await Movie.findById(req.params.id);if(!m)return res.status(404).json({message:"Title not found."});res.json(m);}catch(e){next(e);}});
-module.exports=router;
+
+const router = require("express").Router();
+const supabase = require("../config/supabase");
+
+// Convert Supabase movie data to frontend format
+function formatMovie(movie) {
+  return {
+    ...movie,
+    _id: movie.id,
+    poster: movie.poster_url,
+    backdrop: movie.backdrop_url,
+    year: movie.release_year,
+    trailerUrl: movie.trailer_url,
+    videoUrl: movie.video_url,
+    createdAt: movie.created_at
+  };
+}
+
+// GET all movies
+router.get("/", async (req, res, next) => {
+  try {
+    let query = supabase
+      .from("movies")
+      .select("*");
+
+    if (req.query.search) {
+      query = query.ilike(
+        "title",
+        `%${req.query.search}%`
+      );
+    }
+
+    if (req.query.genre) {
+      query = query.contains(
+        "genre",
+        [req.query.genre]
+      );
+    }
+
+    if (req.query.language) {
+      query = query.ilike(
+        "language",
+        req.query.language
+      );
+    }
+
+    const { data, error } = await query
+      .order("featured", { ascending: false })
+      .order("views", { ascending: false })
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json((data || []).map(formatMovie));
+
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET movie by ID
+router.get("/:id", async (req, res, next) => {
+  try {
+    const { data, error } = await supabase
+      .from("movies")
+      .select("*")
+      .eq("id", req.params.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      return res.status(404).json({
+        message: "Movie not found."
+      });
+    }
+
+    res.json(formatMovie(data));
+
+  } catch (error) {
+    next(error);
+  }
+});
+
+module.exports = router;
